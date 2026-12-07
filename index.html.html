@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>홈댄스 루틴 - 퇴근 후 초보자 댄스</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --accent: #111827;
+      --accent-soft: #e5e7eb;
+      --highlight: #2563eb;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 헤더 & 타이머 */
+    header {
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .title-area h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-area p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .timer-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .preset-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--accent-soft);
+      background: var(--card);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn.active {
+      background: var(--highlight);
+      color: #fff;
+      border-color: var(--highlight);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .timer-display {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .timer-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .timer-btn.reset {
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    /* 오늘 운동 완료 도장 & 주간 출석 카드 */
+    .attendance-card {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .attendance-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .attendance-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .total-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text-sub);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .week-stamps {
+      display: flex;
+      gap: 8px;
+    }
+
+    .day-stamp {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .day-stamp.today {
+      border-color: var(--highlight);
+    }
+
+    .day-stamp.stamped {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .stamp-action-btn {
+      border: 1.5px solid var(--accent);
+      background: var(--card);
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .stamp-action-btn.completed {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    /* 카테고리 탭 */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: var(--card);
+      color: var(--text-sub);
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 메인 플레이어 카드 */
+    .player-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .video-wrapper.mirrored iframe {
+      transform: scaleX(-1);
+    }
+
+    .fallback-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .fallback-link {
+      color: var(--highlight);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .video-meta h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-sub);
+    }
+
+    .badge.level {
+      background: #dbeafe;
+      color: var(--highlight);
+    }
+
+    /* 컨트롤 버튼 바 */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--accent-soft);
+      background: var(--card);
+      color: var(--text-main);
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .ctrl-btn:active {
+      background: var(--bg);
+    }
+
+    .ctrl-btn.active {
+      background: var(--highlight);
+      color: #fff;
+      border-color: var(--highlight);
+    }
+
+    /* 플레이리스트 & 직접 추가 폼 */
+    .playlist-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .playlist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .playlist-header {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .add-toggle-btn {
+      border: none;
+      background: var(--highlight);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .add-form.open {
+      display: flex;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--accent-soft);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .save-video-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .playlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
+      gap: 10px;
+    }
+
+    .playlist-item.active {
+      border-color: var(--accent);
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .item-title {
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-duration {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .timer-wrapper {
+        width: 100%;
+        align-items: stretch;
+      }
+      .preset-group, .timer-box {
+        justify-content: space-between;
+      }
+      .stamp-action-btn {
+        width: 100%;
+        text-align: center;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="title-area">
+        <h1>퇴근 후 홈댄스</h1>
+        <p>왕초보 맞춤형 무광고 클린 플레이어</p>
+      </div>
+      <div class="timer-wrapper">
+        <div class="preset-group" id="presetGroup">
+          <button class="preset-btn" data-min="10">10분</button>
+          <button class="preset-btn active" data-min="20">20분</button>
+          <button class="preset-btn" data-min="30">30분</button>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timerDisplay">20:00</span>
+          <button class="timer-btn" id="timerToggleBtn">시작</button>
+          <button class="timer-btn reset" id="timerResetBtn">초기화</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="attendance-card">
+      <div class="attendance-left">
+        <div class="attendance-title">
+          <span>이번 주 운동 출석</span>
+          <span class="total-badge" id="totalCountBadge">누적 0일 완료</span>
+        </div>
+        <div class="week-stamps" id="weekStamps"></div>
+      </div>
+      <button class="stamp-action-btn" id="stampBtn">오늘 운동 완료 도장 찍기</button>
+    </section>
+
+    <div class="tabs" id="categoryTabs">
+      <button class="tab-btn active" data-category="all">전체</button>
+      <button class="tab-btn" data-category="zumba">줌바댄스</button>
+      <button class="tab-btn" data-category="salsa">살사</button>
+      <button class="tab-btn" data-category="kpop">방송댄스</button>
+    </div>
+
+    <section class="player-card">
+      <div class="video-wrapper" id="videoWrapper">
+        <iframe
+          id="ytPlayer"
+          src=""
+          title="댄스 연습 영상"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="fallback-bar">
+        <span>영상이 재생되지 않나요?</span>
+        <a id="ytDirectLink" class="fallback-link" href="#" target="_blank" rel="noopener noreferrer">유튜브에서 새 창으로 보기 ↗</a>
+      </div>
+
+      <div class="video-meta">
+        <h2 id="currentTitle">영상을 선택하세요</h2>
+        <div class="badges">
+          <span class="badge" id="currentCategoryBadge">카테고리</span>
+          <span class="badge level" id="currentLevelBadge">왕초보</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="mirrorBtn">거울모드 OFF</button>
+        <button class="ctrl-btn" id="randomBtn">랜덤 추천</button>
+        <button class="ctrl-btn" id="nextBtn">다음 영상</button>
+      </div>
+    </section>
+
+    <section class="playlist-card">
+      <div class="playlist-top">
+        <div class="playlist-header" id="playlistCount">운동 목록</div>
+        <button class="add-toggle-btn" id="toggleAddFormBtn">+ 영상 추가</button>
+      </div>
+
+      <div class="add-form" id="addVideoForm">
+        <div class="form-row">
+          <select class="form-select" id="newCategory">
+            <option value="zumba">줌바댄스</option>
+            <option value="salsa">살사</option>
+            <option value="kpop">방송댄스</option>
+          </select>
+          <input type="text" class="form-input" id="newTitle" placeholder="영상 제목 입력 (예: 줌바 15분 초급 루틴)" />
+        </div>
+        <input type="text" class="form-input" id="newUrl" placeholder="유튜브 링크 붙여넣기 (https://youtu.be/... 또는 watch?v=...)" />
+        <div class="form-actions">
+          <button class="save-video-btn" id="saveNewVideoBtn">목록에 저장하기</button>
+        </div>
+      </div>
+
+      <div class="playlist" id="playlistContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 기본 내장 초보자용 줌바·살사·방송댄스 영상 목록
+    // =========================================================================
+    const DEFAULT_VIDEOS = [
+      {
+        id: "def-1",
+        category: "zumba",
+        categoryName: "줌바댄스",
+        title: "[줌바기초] 줌바 기초동작 배우기 (1~3) 웜업 실전편",
+        level: "왕초보 · 기초동작",
+        duration: "기초",
+        videoId: "tLJmOWVSXNI"
+      },
+      {
+        id: "def-2",
+        category: "zumba",
+        categoryName: "줌바댄스",
+        title: "[줌바기초] 줌바 기초동작 배우기 (5) 스텝 & 터치",
+        level: "왕초보 · 스텝연습",
+        duration: "기초",
+        videoId: "2uE5QrxeRR0"
+      },
+      {
+        id: "def-3",
+        category: "salsa",
+        categoryName: "살사",
+        title: "살사댄스 왕초급자를 위한 기초 필수스텝 (Basic Step)",
+        level: "왕초보 · 기본스텝",
+        duration: "입문",
+        videoId: "huDJ8mkGwrI"
+      },
+      {
+        id: "def-4",
+        category: "salsa",
+        categoryName: "살사",
+        title: "살사댄스 왕초급자를 위한 기본 필수스텝 (Right Turn)",
+        level: "초급 · 턴 기초",
+        duration: "입문",
+        videoId: "BnZxAWUp5J8"
+      },
+      {
+        id: "def-5",
+        category: "kpop",
+        categoryName: "방송댄스",
+        title: "[초보 거울모드] CLASS:y(클라씨) - SURPRISE 안무 배우기",
+        level: "왕초보 · 거울모드",
+        duration: "튜토리얼",
+        videoId: "HoJriwVI2oI"
+      },
+      {
+        id: "def-6",
+        category: "kpop",
+        categoryName: "방송댄스",
+        title: "[온라인 방송댄스] BLACKPINK - Lovesick Girls 안무 거울모드",
+        level: "입문 · 거울모드",
+        duration: "3분 17초",
+        videoId: "xMYJdwzicmg"
+      },
+      {
+        id: "def-7",
+        category: "kpop",
+        categoryName: "방송댄스",
+        title: "[튜토리얼] GD x TAEYANG - GOOD BOY 안무 배우기 (거울모드)",
+        level: "입문 · 설명포함",
+        duration: "튜토리얼",
+        videoId: "N9axoUNofP4"
+      }
+    ];
+
+    const VIDEO_STORAGE_KEY = "homedance_custom_videos_v1";
+    const HIDDEN_DEFAULT_KEY = "homedance_hidden_defaults_v1";
+
+    function getVideos() {
+      let custom = [];
+      let hidden = [];
+      try {
+        custom = JSON.parse(localStorage.getItem(VIDEO_STORAGE_KEY)) || [];
+        hidden = JSON.parse(localStorage.getItem(HIDDEN_DEFAULT_KEY)) || [];
+      } catch {}
+      const visibleDefaults = DEFAULT_VIDEOS.filter(v => !hidden.includes(v.id));
+      return [...custom, ...visibleDefaults];
+    }
+
+    function extractYouTubeId(urlOrId) {
+      const trimmed = urlOrId.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = trimmed.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    // =========================================================================
+    // 1. 출석 체크 & 오늘 운동 완료 도장
+    // =========================================================================
+    const STORAGE_KEY = "homedance_completed_dates";
+    const weekStampsEl = document.getElementById("weekStamps");
+    const stampBtn = document.getElementById("stampBtn");
+    const totalCountBadge = document.getElementById("totalCountBadge");
+
+    function getLocalDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCompletedDates() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCompletedDates(dates) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(dates)]));
+    }
+
+    function markTodayComplete(forceComplete = false) {
+      const todayStr = getLocalDateStr(new Date());
+      let dates = getCompletedDates();
+      const alreadyDone = dates.includes(todayStr);
+
+      if (forceComplete) {
+        if (!alreadyDone) dates.push(todayStr);
+      } else {
+        if (alreadyDone) {
+          dates = dates.filter(d => d !== todayStr);
+        } else {
+          dates.push(todayStr);
+        }
+      }
+      saveCompletedDates(dates);
+      renderAttendance();
+    }
+
+    function renderAttendance() {
+      const dates = getCompletedDates();
+      const now = new Date();
+      const todayStr = getLocalDateStr(now);
+      const isTodayDone = dates.includes(todayStr);
+
+      totalCountBadge.textContent = `누적 ${dates.length}일 완료`;
+
+      if (isTodayDone) {
+        stampBtn.textContent = "오늘 운동 완료! ✓";
+        stampBtn.classList.add("completed");
+      } else {
+        stampBtn.textContent = "오늘 운동 완료 도장 찍기";
+        stampBtn.classList.remove("completed");
+      }
+
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+
+      const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+      weekStampsEl.innerHTML = "";
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const dStr = getLocalDateStr(d);
+        const stamped = dates.includes(dStr);
+        const isToday = dStr === todayStr;
+
+        const circle = document.createElement("div");
+        circle.className = `day-stamp ${stamped ? "stamped" : ""} ${isToday ? "today" : ""}`;
+        circle.textContent = stamped ? "✓" : dayLabels[i];
+        circle.title = dStr;
+        weekStampsEl.appendChild(circle);
+      }
+    }
+
+    stampBtn.addEventListener("click", () => markTodayComplete(false));
+
+    // =========================================================================
+    // 2. 10분 / 20분 / 30분 타이머
+    // =========================================================================
+    let selectedMinutes = 20;
+    let totalSeconds = selectedMinutes * 60;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    function updateTimerUI() {
+      const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const s = String(totalSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopTimer();
+        presetBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMinutes = Number(btn.dataset.min);
+        totalSeconds = selectedMinutes * 60;
+        timerToggleBtn.textContent = "시작";
+        updateTimerUI();
+      });
+    });
+
+    timerToggleBtn.addEventListener("click", () => {
+      if (timerInterval) {
+        stopTimer();
+        timerToggleBtn.textContent = "재개";
+      } else {
+        if (totalSeconds === 0) totalSeconds = selectedMinutes * 60;
+        timerToggleBtn.textContent = "일시정지";
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerUI();
+          } else {
+            stopTimer();
+            timerToggleBtn.textContent = "완료!";
+            markTodayComplete(true);
+            alert(`목표 시간 ${selectedMinutes}분 달성! 오늘 운동 완료 도장이 찍혔습니다.`);
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      stopTimer();
+      totalSeconds = selectedMinutes * 60;
+      updateTimerUI();
+      timerToggleBtn.textContent = "시작";
+    });
+
+    // =========================================================================
+    // 3. 비디오 플레이어, 카테고리 필터, 영상 직접 추가/삭제
+    // =========================================================================
+    let currentCategory = "all";
+    let currentVideoIndex = 0;
+    let isMirrored = false;
+
+    const ytPlayer = document.getElementById("ytPlayer");
+    const ytDirectLink = document.getElementById("ytDirectLink");
+    const videoWrapper = document.getElementById("videoWrapper");
+    const currentTitle = document.getElementById("currentTitle");
+    const currentCategoryBadge = document.getElementById("currentCategoryBadge");
+    const currentLevelBadge = document.getElementById("currentLevelBadge");
+    const playlistContainer = document.getElementById("playlistContainer");
+    const playlistCount = document.getElementById("playlistCount");
+    const mirrorBtn = document.getElementById("mirrorBtn");
+
+    function getFilteredVideos() {
+      const all = getVideos();
+      if (currentCategory === "all") return all;
+      return all.filter(v => v.category === currentCategory);
+    }
+
+    function loadVideo(index) {
+      const list = getFilteredVideos();
+      if (list.length === 0) {
+        ytPlayer.src = "";
+        currentTitle.textContent = "등록된 영상이 없습니다. [+ 영상 추가]로 넣어보세요!";
+        return;
+      }
+
+      currentVideoIndex = (index + list.length) % list.length;
+      const video = list[currentVideoIndex];
+
+      ytPlayer.src = `https://www.youtube.com/embed/${video.videoId}?rel=0&modestbranding=1&playsinline=1`;
+      ytDirectLink.href = `https://www.youtube.com/watch?v=${video.videoId}`;
+      currentTitle.textContent = video.title;
+      currentCategoryBadge.textContent = video.categoryName;
+      currentLevelBadge.textContent = video.level;
+
+      renderPlaylist();
+    }
+
+    function deleteVideoById(videoId, e) {
+      e.stopPropagation();
+      if (!confirm("이 영상을 목록에서 삭제할까요?")) return;
+
+      if (String(videoId).startsWith("def-")) {
+        const hidden = JSON.parse(localStorage.getItem(HIDDEN_DEFAULT_KEY) || "[]");
+        hidden.push(videoId);
+        localStorage.setItem(HIDDEN_DEFAULT_KEY, JSON.stringify([...new Set(hidden)]));
+      } else {
+        const custom = JSON.parse(localStorage.getItem(VIDEO_STORAGE_KEY) || "[]");
+        const updated = custom.filter(v => v.id !== videoId);
+        localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+      }
+      loadVideo(0);
+    }
+
+    function renderPlaylist() {
+      const list = getFilteredVideos();
+      playlistCount.textContent = `운동 목록 (${list.length}개)`;
+      playlistContainer.innerHTML = "";
+
+      list.forEach((video, idx) => {
+        const item = document.createElement("div");
+        item.className = `playlist-item ${idx === currentVideoIndex ? "active" : ""}`;
+        item.innerHTML = `
+          <div class="item-left">
+            <span class="item-title">${video.title}</span>
+            <span class="item-sub">${video.categoryName} · ${video.level}</span>
+          </div>
+          <div class="item-right">
+            <span class="item-duration">${video.duration}</span>
+            <button class="del-btn" title="삭제">삭제</button>
+          </div>
+        `;
+        item.addEventListener("click", () => loadVideo(idx));
+        item.querySelector(".del-btn").addEventListener("click", (e) => deleteVideoById(video.id, e));
+        playlistContainer.appendChild(item);
+      });
+    }
+
+    // 영상 추가 폼 토글 및 저장
+    const toggleAddFormBtn = document.getElementById("toggleAddFormBtn");
+    const addVideoForm = document.getElementById("addVideoForm");
+    toggleAddFormBtn.addEventListener("click", () => {
+      addVideoForm.classList.toggle("open");
+      toggleAddFormBtn.textContent = addVideoForm.classList.contains("open") ? "닫기" : "+ 영상 추가";
+    });
+
+    document.getElementById("saveNewVideoBtn").addEventListener("click", () => {
+      const category = document.getElementById("newCategory").value;
+      const categoryMap = { zumba: "줌바댄스", salsa: "살사", kpop: "방송댄스" };
+      const titleInput = document.getElementById("newTitle").value.trim();
+      const urlInput = document.getElementById("newUrl").value.trim();
+
+      const videoId = extractYouTubeId(urlInput);
+      if (!videoId) {
+        alert("올바른 유튜브 영상 주소를 붙여넣어 주세요.");
+        return;
+      }
+
+      const newVideo = {
+        id: "cust-" + Date.now(),
+        category,
+        categoryName: categoryMap[category],
+        title: titleInput || `${categoryMap[category]} 나만의 연습 영상`,
+        level: "내 추가 · 초급",
+        duration: "맞춤",
+        videoId
+      };
+
+      const custom = JSON.parse(localStorage.getItem(VIDEO_STORAGE_KEY) || "[]");
+      custom.unshift(newVideo);
+      localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(custom));
+
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newUrl").value = "";
+      addVideoForm.classList.remove("open");
+      toggleAddFormBtn.textContent = "+ 영상 추가";
+
+      currentCategory = category;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.category === category);
+      });
+      loadVideo(0);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.category;
+        loadVideo(0);
+      });
+    });
+
+    mirrorBtn.addEventListener("click", () => {
+      isMirrored = !isMirrored;
+      videoWrapper.classList.toggle("mirrored", isMirrored);
+      mirrorBtn.textContent = isMirrored ? "거울모드 ON" : "거울모드 OFF";
+      mirrorBtn.classList.toggle("active", isMirrored);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      loadVideo(currentVideoIndex + 1);
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const list = getFilteredVideos();
+      if (list.length <= 1) return;
+      let randomIdx;
+      do {
+        randomIdx = Math.floor(Math.random() * list.length);
+      } while (randomIdx === currentVideoIndex);
+      loadVideo(randomIdx);
+    });
+
+    renderAttendance();
+    loadVideo(0);
+  </script>
+</body>
+</html>
